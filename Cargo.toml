@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.
+# Ward-Beck Watermark: finds the Nielsen watermark in a stream. One crate, two uses:
+#   - the decoder alone, for the Ward-Beck Audio Tap (any flow, any HLS stream):
+#       wbs-watermark = { ..., default-features = false }
+#   - a VST3 / CLAP plugin that listens to the track it sits on (default feature "vst"):
+#       cargo xtask bundle wbs-watermark --release
+[package]
+name = "wbs-watermark"
+version = "0.1.0"
+edition = "2021"
+license = "LicenseRef-Ward-Beck"
+description = "Ward-Beck Watermark: Nielsen ID3 reader and a slot for Nielsen's licensed audio watermark decoder"
+publish = false
+
+[workspace]
+members = ["xtask"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["vst"]
+vst = ["dep:nih_plug", "dep:wbs-panel"]
+# A window with the panel, no DAW needed (audio through JACK, or --backend dummy):
+#   cargo run --release --features standalone --bin wbs-watermark-standalone
+standalone = ["vst", "nih_plug/standalone"]
+
+[[bin]]
+name = "wbs-watermark-standalone"
+path = "src/bin/standalone.rs"
+required-features = ["standalone"]
+
+[dependencies]
+libloading = "0.8"
+nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git", optional = true }
+wbs-panel = { git = "https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core", optional = true }
+
+[profile.release]
+lto = "thin"
+strip = "symbols"
