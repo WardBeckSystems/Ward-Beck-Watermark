@@ -114,4 +114,4 @@ In the XTM, the data tab's NIELSEN box picks what to watch and the codes found s
 - **Linux standalone hears nothing:** with no JACK server, `auto` falls back to `dummy`. Start JACK, or run with
   `--backend alsa --input-device <name>` (an empty name lists the devices).
 
-Anthony Peter Kuzub — Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Usage and permissions: 1@like.audio
+Anthony Peter Kuzub — Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Licensed under the Apache License 2.0; maintainer: 1@like.audio
