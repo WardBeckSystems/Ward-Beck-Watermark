@@ -30,8 +30,21 @@ pub fn create(params: Arc<WatermarkParams>, tel: Arc<Telemetry>) -> Option<Box<d
 }
 
 /// `s` in lines of at most `n` characters.
+/// Broken between words; a word longer than a line (a code, a path) is cut.
 fn wrap(s: &str, n: usize) -> Vec<String> {
-    s.chars().collect::<Vec<_>>().chunks(n).map(|c| c.iter().collect()).collect()
+    let mut out: Vec<String> = Vec::new();
+    let mut line = String::new();
+    for w in s.split_whitespace() {
+        let wl = line.chars().count();
+        if wl > 0 && wl + 1 + w.chars().count() <= n { line.push(' '); line.push_str(w); continue; }
+        if wl > 0 { out.push(std::mem::take(&mut line)); }
+        let cs: Vec<char> = w.chars().collect();
+        let mut k = cs.chunks(n).map(|c| c.iter().collect::<String>()).collect::<Vec<_>>();
+        line = k.pop().unwrap_or_default();
+        out.extend(k);
+    }
+    if !line.is_empty() { out.push(line); }
+    out
 }
 
 fn draw(ui: &mut egui::Ui, f: &Face, setter: &ParamSetter, params: &WatermarkParams, t: &Telemetry) {
@@ -47,8 +60,11 @@ fn draw(ui: &mut egui::Ui, f: &Face, setter: &ParamSetter, params: &WatermarkPar
 
     let status = t.status.lock().map(|s| s.clone()).unwrap_or_default();
     let active = t.active.load(std::sync::atomic::Ordering::Relaxed);
-    let head = if active { status } else { "NO DECODER".to_string() };
-    for (i, l) in wrap(&head, LINE).iter().take(2).enumerate() {
+    // without a decoder, why: not installed, or the library that would not load and its error (pcm.rs loaded)
+    let lines: Vec<String> = if active { wrap(&status, LINE).into_iter().take(2).collect() } else {
+        std::iter::once("NO DECODER".to_string()).chain(wrap(&status.to_uppercase(), LINE).into_iter().take(3)).collect()
+    };
+    for (i, l) in lines.iter().enumerate() {
         f.text(p, 584.0 - i as f32 * 12.0, mid, l, 8.5, if active { ink::TINY } else { ink::SUB });
     }
 

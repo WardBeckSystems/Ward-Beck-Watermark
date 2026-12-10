@@ -104,7 +104,7 @@ fn loaded() -> &'static Result<Lib, String> {
                 Err(e) => why.push(e),
             }
         }
-        Err(if why.is_empty() { "no decoder".into() } else { why.join("; ") })
+        Err(if why.is_empty() { "library not installed".into() } else { why.join("; ") })
     })
 }
 

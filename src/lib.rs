@@ -8,7 +8,7 @@
 //!   audio segment. These are what Nielsen's app SDKs read. Built in.
 //! - **PCM** (`pcm`): the watermark in the audio itself (NAES II / CBET). Its decoder is licensed by
 //!   Nielsen and is not built in: a licensee's library plugs in through
-//!   `include/wbs_watermark_decoder.h`. Without one, PCM streams say "no decoder".
+//!   `include/wbs_watermark_decoder.h`. Without one, PCM streams say "library not installed".
 //!
 //! The payloads are shown as they come; nothing here interprets Nielsen's codes.
 

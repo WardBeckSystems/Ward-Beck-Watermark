@@ -54,7 +54,7 @@ opens ward-beck.ca. The picture was taken with no decoder installed and no input
 | # | Control | Range | Default | What it does |
 |---|---|---|---|---|
 | 1 | NIELSEN (green lamp) | — | off | Lights for 15 s after the newest code found. Stays dark without a decoder. |
-| 2 | Decoder status (readout) | — | NO DECODER | The loaded decoder's name (up to two lines). NO DECODER when no library was found or it could not open the track's channels and rate. |
+| 2 | Decoder status (readout) | — | NO DECODER | The loaded decoder's name (up to two lines). Without one: NO DECODER and, under it, why: LIBRARY NOT INSTALLED, the library that would not load and its error, or the channels and rate it cannot take. |
 | — | Codes found (readout, not in the picture) | — | — | When a code is found, the panel lists the newest one below the status: its system name, then the payload split on `/` into one field per line (18 characters a line), shown as it came, not interpreted. `N FOUND` at the foot counts the codes kept (the last 32). |
 | 3 | LISTEN (white push) | in / out | in | In: a copy of the track goes to the decoder. Out: the decoder rests. The audio passes untouched either way. |
 
