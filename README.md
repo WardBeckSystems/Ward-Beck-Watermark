@@ -1,5 +1,7 @@
 # Ward-Beck Watermark
 
+Manual: [MANUAL.md](MANUAL.md) — the panel, every control, signal flow.
+
 Finds the **Nielsen watermark** in a stream, for the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap)
 (any flow, any HLS stream; shown on the XTM loudness scope) and as a **VST3 / CLAP plugin** on any track.
 
