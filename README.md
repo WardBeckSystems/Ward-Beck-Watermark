@@ -42,3 +42,14 @@ deploys into `~/.vst3` / `~/.clap` and loads it in REAPER.
 `apps/watermark` (crate `wbs-watermark`, `default-features = false`): `GET /api/watermark` lists every watch and what it found;
 `POST /api/watermark` `{"flow": "<flow id>"}` watches an MXL / receiver flow, `{"hls": "<playlist URL>"}` an HLS stream,
 `{"stop": "<id>"}` ends a watch.
+
+## No connection or affiliation
+
+This is an independent project. It has **no connection to, affiliation with, sponsorship by or endorsement from** any
+company, broadcaster, standards body or project named in it, including **Nielsen**: this reads the published ID3 tag format and offers a slot for a licensee's own decoder; it includes no Nielsen code and decodes no Nielsen watermark by itself.
+
+Those names, and any trademarks they carry, belong to their owners. They are used here only to say what this software
+works with, reads or follows (a format, a protocol, a standard, a test set), which is a description, not a claim of any
+relationship. Nothing here is a product of those organisations, and they do not support it: questions go to this
+repository's issues, never to them.
+
