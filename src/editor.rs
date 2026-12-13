@@ -1,6 +1,9 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The panel: one module face. NIELSEN lamp (green while a watermark is being found), the
-//! decoder, and the newest code broken into its fields.
+//! The panel: one module face. The NIELSEN lamp (green while the decoder finds watermarks), the decoder, and the
+//! newest code in its fields.
+//!
+//! Why a separate file: the drawing of the face is one job, apart from the plugin contract. plugin.rs calls
+//! `default_state` and `create`.
 
 use crate::plugin::{Telemetry, WatermarkParams};
 use nih_plug::prelude::*;
@@ -9,15 +12,19 @@ use wbs_panel::egui::{self, Frame};
 use wbs_panel::nih_plug_egui::{create_egui_editor, EguiState};
 use wbs_panel::{ink, Button, Face, Led, Size};
 
+/// The length of the face, in panel units. Why: `Face::fit` scales the face to the window.
 const LEN: f32 = 702.0;
-/// The lamp stays lit this long after the last detection.
+/// The time that the lamp stays on after the last detection, in ms. Why: a code comes only each few seconds.
 const LIVE_MS: u64 = 15_000;
+/// The max. number of characters in one line of text. Why: the text must fit the narrow face.
 const LINE: usize = 18;
 
+/// Gives the default size of the panel window (214 × 893). Why: the parameters keep the window state.
 pub fn default_state() -> Arc<EguiState> {
     EguiState::from_size(214, 893)
 }
 
+/// Makes the egui editor that draws the face each 250 ms. Why: `Plugin::editor` gives it to the host.
 pub fn create(params: Arc<WatermarkParams>, tel: Arc<Telemetry>) -> Option<Box<dyn Editor>> {
     create_egui_editor(params.editor_state.clone(), (), |_, _| {}, move |ctx, setter, _| {
         egui::CentralPanel::default().frame(Frame::NONE.fill(ink::RACK)).show(ctx, |ui| {
@@ -29,8 +36,8 @@ pub fn create(params: Arc<WatermarkParams>, tel: Arc<Telemetry>) -> Option<Box<d
     })
 }
 
-/// `s` in lines of at most `n` characters.
-/// Broken between words; a word longer than a line (a code, a path) is cut.
+/// Breaks `s` into lines of max. `n` characters, between words. A word longer than a line (a code, a path) is cut.
+/// Why: the status and the codes must fit the face.
 fn wrap(s: &str, n: usize) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut line = String::new();
@@ -47,6 +54,8 @@ fn wrap(s: &str, n: usize) -> Vec<String> {
     out
 }
 
+/// Draws the face: LISTEN, the NIELSEN lamp, the decoder status, the newest code and the count.
+/// Why: `create` calls it for each frame.
 fn draw(ui: &mut egui::Ui, f: &Face, setter: &ParamSetter, params: &WatermarkParams, t: &Telemetry) {
     f.push(ui, setter, &params.listen, 100.0, f.width / 2.0, Size::Large, Button::White);
     let p = ui.painter();
@@ -60,7 +69,7 @@ fn draw(ui: &mut egui::Ui, f: &Face, setter: &ParamSetter, params: &WatermarkPar
 
     let status = t.status.lock().map(|s| s.clone()).unwrap_or_default();
     let active = t.active.load(std::sync::atomic::Ordering::Relaxed);
-    // without a decoder, why: not installed, or the library that would not load and its error (pcm.rs loaded)
+    // Without a decoder, show why: not installed, or the library that did not load and its error (pcm.rs `loaded`).
     let lines: Vec<String> = if active { wrap(&status, LINE).into_iter().take(2).collect() } else {
         std::iter::once("NO DECODER".to_string()).chain(wrap(&status.to_uppercase(), LINE).into_iter().take(3)).collect()
     };

@@ -43,6 +43,38 @@ deploys into `~/.vst3` / `~/.clap` and loads it in REAPER.
 `POST /api/watermark` `{"flow": "<flow id>"}` watches an MXL / receiver flow, `{"hls": "<playlist URL>"}` an HLS stream,
 `{"stop": "<id>"}` ends a watch.
 
+## API of the Tap
+
+`GET /api/watermark[?since=<ms>]` gives these fields:
+
+| Field | Contents |
+|---|---|
+| `decoder` | `pcm` (true when the licensed library is loaded), `name` and `path`, or `why` (the reason when there is none), and `search` (the paths in order) |
+| `watches[]` | `id` (`flow:<id>` or `hls:<url>`), `kind`, `source`, `status`, `found` (the count) |
+| `found[]` | Each detection newer than `since`: `kind` (`id3` or `pcm`), `system`, `code`, `fields`, `offset_s`, `confidence`, `at_ms`, and `watch` |
+| `now_ms` | The Unix time of the answer, in ms |
+
+## Files
+
+| File | Job |
+|---|---|
+| `src/lib.rs` | The result (`Detection`, its JSON) and the ID3 entry points (`nielsen_in_tag`, `nielsen_in_segment`) |
+| `src/id3.rs` | The ID3v2 parse: tags, frames, PRIV frames |
+| `src/ts.rs` | The MPEG-TS demux: the ID3 tags of the metadata PES, with their PTS |
+| `src/hls.rs` | The HLS playlist parse: variants, segments, URL join (no network code) |
+| `src/pcm.rs` | The PCM decoder slot: the load of the licensed library through the C ABI, and `PcmDecoder` |
+| `src/plugin.rs` | The VST3 / CLAP plugin (feature `vst`): audio through, a copy to the decoder thread |
+| `src/editor.rs` | The panel: the module face |
+| `src/bin/standalone.rs` | The standalone app (feature `standalone`) |
+| `include/wbs_watermark_decoder.h` | The C ABI for the licensed PCM decoder |
+| `xtask/src/main.rs` | `cargo xtask bundle` for the VST3 and CLAP bundles |
+| `MANUAL.md`, `manual/` | The plugin manual and its panel picture |
+| `TEST.md` | The tests |
+
+## Licence
+
+Apache License 2.0, © 2016 Tony Kuzub, contributor and maintainer. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
 ## No connection or affiliation
 
 This is an independent project. It has **no connection to, affiliation with, sponsorship by or endorsement from** any

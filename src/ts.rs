@@ -1,16 +1,22 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! MPEG-TS timed metadata: the ID3 tags an HLS segment carries in its metadata PES
-//! (PMT stream_type 0x15), each with its PTS.
+//! MPEG-TS timed metadata: the ID3 tags that an HLS segment carries in its metadata PES (PMT stream_type 0x15), each
+//! with its PTS.
+//!
+//! Why a separate file: the transport stream demux is one job. lib.rs calls `is_ts` and `id3_tags` for each segment.
 
+/// The size of a transport stream packet, in bytes. Why: the demux reads the stream in packets.
 const PKT: usize = 188;
 
-/// One ID3 tag out of a transport stream, and its presentation time (90 kHz), if it had one.
+/// One ID3 tag from a transport stream, and its presentation time (90 kHz), when it had one.
+/// Why: the PTS gives the offset of the detection in the stream.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TimedTag {
     pub pts: Option<u64>,
     pub tag: Vec<u8>,
 }
 
+/// Gives the payload of a packet after the adaptation field. `None` when the packet has no payload.
+/// Why: the demux reads the PSI sections and the PES data from the payload.
 fn payload(p: &[u8]) -> Option<&[u8]> {
     let afc = (p[3] >> 4) & 3;
     match afc {
@@ -23,7 +29,8 @@ fn payload(p: &[u8]) -> Option<&[u8]> {
     }
 }
 
-/// The PIDs of a PSI section (PAT / PMT) payload, skipping the pointer field.
+/// Gives a PSI section (PAT / PMT) from a payload, after the pointer field, cut to its section length.
+/// Why: the demux reads the PIDs from the PAT and the PMT.
 fn section(pl: &[u8]) -> Option<&[u8]> {
     let ptr = *pl.first()? as usize;
     let s = pl.get(1 + ptr..)?;
@@ -34,6 +41,7 @@ fn section(pl: &[u8]) -> Option<&[u8]> {
     s.get(..(3 + len).min(s.len()))
 }
 
+/// Reads the PTS of a PES header, when it has one. Why: each tag carries its presentation time.
 fn pts_of(pes: &[u8]) -> Option<u64> {
     if pes.len() < 14 || pes[7] & 0x80 == 0 {
         return None;
@@ -48,6 +56,7 @@ fn pts_of(pes: &[u8]) -> Option<u64> {
     )
 }
 
+/// Reads the ID3 tags from one complete PES and adds them to `out`. Why: the demux calls it at the end of each PES.
 fn finish(pes: &[u8], out: &mut Vec<TimedTag>) {
     if pes.len() < 9 || pes[..3] != [0, 0, 1] {
         return;
@@ -58,12 +67,13 @@ fn finish(pes: &[u8], out: &mut Vec<TimedTag>) {
     }
 }
 
-/// Is this a transport stream (sync bytes every 188)?
+/// Tells if the data is a transport stream (a sync byte each 188 bytes). Why: a segment can also be packed audio.
 pub fn is_ts(data: &[u8]) -> bool {
     data.len() >= PKT && data[0] == 0x47 && (data.len() < 2 * PKT || data[PKT] == 0x47)
 }
 
-/// Every ID3 tag in the metadata streams of a transport stream.
+/// Gives each ID3 tag in the metadata streams of a transport stream.
+/// Why: `nielsen_in_segment` reads the Nielsen tags from them.
 pub fn id3_tags(data: &[u8]) -> Vec<TimedTag> {
     let mut pmt_pids: Vec<u16> = Vec::new();
     let mut id3_pids: Vec<u16> = Vec::new();
@@ -78,7 +88,7 @@ pub fn id3_tags(data: &[u8]) -> Vec<TimedTag> {
         let Some(pl) = payload(p) else { continue };
         if pid == 0 && pusi {
             if let Some(s) = section(pl) {
-                // PAT: program loops after the 8-byte header, CRC last
+                // The PAT: the program loops come after the 8-byte header, the CRC is last.
                 let loops = s.get(8..s.len().saturating_sub(4)).unwrap_or(&[]);
                 for e in loops.chunks_exact(4) {
                     let prog = ((e[0] as u16) << 8) | e[1] as u16;
@@ -121,10 +131,12 @@ pub fn id3_tags(data: &[u8]) -> Vec<TimedTag> {
     out
 }
 
+/// The unit test of the demux, and a builder of test streams for lib.rs.
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
 
+    /// Makes one transport stream packet, with stuffing when the body is short. Why: `ts_with_tag` builds a stream.
     fn packet(pid: u16, pusi: bool, body: &[u8]) -> Vec<u8> {
         let mut p = vec![0x47, ((pid >> 8) as u8 & 0x1f) | if pusi { 0x40 } else { 0 }, pid as u8];
         let room = PKT - 4;
@@ -132,7 +144,7 @@ pub(crate) mod tests {
             p.push(0x10);
             p.extend_from_slice(&body[..room]);
         } else {
-            // adaptation field stuffing to fill the packet
+            // Fill the packet with adaptation field stuffing.
             p.push(0x30);
             let af = room - body.len() - 1;
             p.push(af as u8);
@@ -145,7 +157,7 @@ pub(crate) mod tests {
         p
     }
 
-    /// A small transport stream: PAT, PMT (one ID3 stream on 0x102), then one tag at `pts`.
+    /// Makes a small transport stream: PAT, PMT (one ID3 stream on 0x102), then one tag at `pts`.
     pub(crate) fn ts_with_tag(tag: &[u8], pts: u64) -> Vec<u8> {
         let mut ts = Vec::new();
         let pat = [0u8, 0x00, 0xb0, 0x0d, 0, 1, 0xc1, 0, 0, 0, 1, 0xe1, 0x00, 0, 0, 0, 0];
@@ -174,6 +186,7 @@ pub(crate) mod tests {
         ts
     }
 
+    /// Checks that the demux finds the tag and its PTS.
     #[test]
     fn finds_the_tag_and_its_pts() {
         let tag = crate::id3::build_priv_tag("www.nielsen.com", &[b'A'; 300]);
