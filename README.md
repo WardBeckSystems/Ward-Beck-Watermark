@@ -60,7 +60,7 @@ deploys into `~/.vst3` / `~/.clap` and loads it in REAPER.
 |---|---|
 | `src/lib.rs` | The result (`Detection`, its JSON) and the ID3 entry points (`nielsen_in_tag`, `nielsen_in_segment`) |
 | `src/id3.rs` | The ID3v2 parse: tags, frames, PRIV frames |
-| `src/ts.rs` | The MPEG-TS demux: the ID3 tags of the metadata PES, with their PTS |
+| `src/transport_stream.rs` | The MPEG-TS demux: the ID3 tags of the metadata PES, with their PTS |
 | `src/hls.rs` | The HLS playlist parse: variants, segments, URL join (no network code) |
 | `src/pcm.rs` | The PCM decoder slot: the load of the licensed library through the C ABI, and `PcmDecoder` |
 | `src/plugin.rs` | The VST3 / CLAP plugin (feature `vst`): audio through, a copy to the decoder thread |

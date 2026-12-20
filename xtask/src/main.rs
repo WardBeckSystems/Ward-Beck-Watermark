@@ -1,4 +1,5 @@
-//! The xtask of the plugin: `cargo xtask bundle wbs-watermark --release` makes the VST3 and CLAP bundles.
+//! The xtask of the plugin: `cargo xtask bundle wbs-watermark --release` makes the VST3 (Virtual Studio
+//! Technology version 3) and CLAP (CLever Audio Plug-in) bundles.
 //!
 //! Why a separate file: nih_plug builds its bundles with its own xtask binary.
 

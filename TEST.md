@@ -14,7 +14,7 @@ It checks these items:
 |---|---|
 | `lib.rs` | A Nielsen PRIV frame is found in MPEG-TS (with its PTS) and in packed audio; other owners are not. `to_json` escapes quotes. A binary payload shows as hexadecimal. |
 | `id3.rs` | A built PRIV tag reads back. Two tags at the head of a segment are both found. A bad tag gives no frames. v2.3 frame sizes read as plain integers. |
-| `ts.rs` | The demux finds the ID3 tag and its PTS in a small transport stream. |
+| `transport_stream.rs` | The demux finds the ID3 tag and its PTS in a small transport stream. |
 | `hls.rs` | Relative, absolute-path, scheme-relative and absolute URIs join correctly. Variants come lowest bandwidth first. A media playlist gives its sequence, target duration and segments. |
 | `pcm.rs` | Planar audio goes to the backend interleaved, and a detection comes out after 1 s (a stand-in backend). With no library, the decoder is not active and gives a reason. |
 
