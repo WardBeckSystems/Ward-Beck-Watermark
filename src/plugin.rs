@@ -97,7 +97,7 @@ impl Plugin for WatermarkPlugin {
                 telemetry.active.store(decoder.active(), std::sync::atomic::Ordering::Relaxed);
                 for block in block_receiver {
                     let planar: Vec<&[f32]> = block.iter().map(Vec::as_slice).collect();
-                    let got = decoder.push_planar(&planar, crate::now_ms());
+                    let got = decoder.push_planar(&planar, crate::now_milliseconds());
                     if !got.is_empty() {
                         let mut found = telemetry.found.lock().unwrap();
                         found.extend(got);

@@ -62,7 +62,7 @@ fn draw(ui: &mut egui::Ui, face: &Face, setter: &ParamSetter, parameters: &Water
     let middle = face.width / 2.0;
     let found = telemetry.found.lock().map(|detections| detections.clone()).unwrap_or_default();
     let last = found.last();
-    let live = last.is_some_and(|detection| crate::now_ms().saturating_sub(detection.at_ms) < LIVE_MILLISECONDS);
+    let live = last.is_some_and(|detection| crate::now_milliseconds().saturating_sub(detection.at_milliseconds) < LIVE_MILLISECONDS);
 
     face.text(painter, 640.0, middle, "NIELSEN", 13.0, ink::LABEL);
     face.led(painter, 612.0, middle, Led::Green, live);
