@@ -254,7 +254,7 @@ impl PcmDecoder {
                 code,
                 offset_seconds: Some(offset_seconds),
                 confidence: (confidence >= 0.0).then_some(confidence),
-                at_ms: now_milliseconds,
+                at_milliseconds: now_milliseconds,
             })
             .collect()
     }

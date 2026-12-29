@@ -47,7 +47,7 @@ pub struct Detection {
     /// The confidence from the PCM decoder, 0 … 1. `None` for ID3 and when the decoder gives none.
     pub confidence: Option<f32>,
     /// When it was found (Unix time in milliseconds). Why the short name: the Tap reads this field.
-    pub at_ms: u64,
+    pub at_milliseconds: u64,
 }
 
 impl Detection {
@@ -80,7 +80,7 @@ impl Detection {
             self.fields.iter().map(|field| json_string(field)).collect::<Vec<_>>().join(","),
             number_or_null(self.offset_seconds),
             number_or_null(self.confidence.map(f64::from)),
-            self.at_ms
+            self.at_milliseconds
         )
     }
 }
@@ -118,7 +118,7 @@ pub fn nielsen_in_tag(tag: &[u8], presentation_timestamp: Option<u64>, now_milli
                 code,
                 offset_seconds: presentation_timestamp.map(|ticks| ticks as f64 / 90_000.0),
                 confidence: None,
-                at_ms: now_milliseconds,
+                at_milliseconds: now_milliseconds,
             }
         })
         .collect()
@@ -139,7 +139,7 @@ pub fn nielsen_in_segment(data: &[u8], now_milliseconds: u64) -> Vec<Detection> 
 
 /// Gives the Unix time in milliseconds. Why: each detection carries the time when it was found. Why the short name: the
 /// Tap calls it.
-pub fn now_ms() -> u64 {
+pub fn now_milliseconds() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|duration| duration.as_millis() as u64).unwrap_or(0)
 }
 
@@ -187,7 +187,7 @@ mod tests {
             fields: vec!["a\"b".into()],
             offset_seconds: None,
             confidence: Some(0.5),
-            at_ms: 7,
+            at_milliseconds: 7,
         };
         assert_eq!(
             detection.to_json(),

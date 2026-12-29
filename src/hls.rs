@@ -7,11 +7,10 @@
 
 /// A media playlist: its first sequence number, its target duration in seconds, its segments in order (absolute
 /// URLs), and if it has ended. Why: the HLS watch reads each new segment one time.
-/// `target_s` keeps its short name (seconds) because the Tap's HLS watch reads it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Media {
     pub sequence: u64,
-    pub target_s: f64,
+    pub target_duration_seconds: f64,
     pub segments: Vec<String>,
     pub ended: bool,
 }
@@ -65,12 +64,12 @@ pub fn variants(base: &str, text: &str) -> Vec<String> {
 
 /// Reads a media playlist. The default target duration is 6 seconds. Why: the HLS watch finds the new segments in it.
 pub fn media(base: &str, text: &str) -> Media {
-    let mut playlist = Media { target_s: 6.0, ..Default::default() };
+    let mut playlist = Media { target_duration_seconds: 6.0, ..Default::default() };
     for line in text.lines().map(str::trim) {
         if let Some(value) = line.strip_prefix("#EXT-X-MEDIA-SEQUENCE:") {
             playlist.sequence = value.trim().parse().unwrap_or(0);
         } else if let Some(value) = line.strip_prefix("#EXT-X-TARGETDURATION:") {
-            playlist.target_s = value.trim().parse().unwrap_or(6.0);
+            playlist.target_duration_seconds = value.trim().parse().unwrap_or(6.0);
         } else if line.starts_with("#EXT-X-ENDLIST") {
             playlist.ended = true;
         } else if !line.is_empty() && !line.starts_with('#') {
@@ -102,7 +101,7 @@ mod tests {
         assert_eq!(variants("http://h/m.m3u8", master), vec!["http://h/lo.m3u8", "http://h/hi.m3u8"]);
         let media_playlist = "#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:17\n#EXTINF:4,\na.ts\n#EXTINF:4,\nb.ts\n";
         let parsed = media("http://h/lo.m3u8", media_playlist);
-        assert_eq!((parsed.sequence, parsed.target_s, parsed.segments.len(), parsed.ended), (17, 4.0, 2, false));
+        assert_eq!((parsed.sequence, parsed.target_duration_seconds, parsed.segments.len(), parsed.ended), (17, 4.0, 2, false));
         assert!(variants("http://h/lo.m3u8", media_playlist).is_empty());
     }
 }
